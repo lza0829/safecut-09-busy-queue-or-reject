@@ -127,6 +127,7 @@ th { color: var(--muted); font-weight: 600; }
   color: var(--steel);
   font-size: 12px;
 }
+.tag.danger { color: var(--danger); border-color: var(--danger); }
 @media (max-width: 900px) {
   .top { grid-template-columns: 1fr; }
   .nav { justify-content: flex-start; }

@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS commands (
   target REAL,
   speed REAL,
   status TEXT NOT NULL,
-  note TEXT DEFAULT ''
+  note TEXT DEFAULT '',
+  delta REAL
 );
 CREATE TABLE IF NOT EXISTS segments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -34,7 +35,8 @@ CREATE TABLE IF NOT EXISTS policy (
   soft_limit TEXT NOT NULL,
   speed_cap TEXT NOT NULL,
   estop_clears_queue INTEGER NOT NULL,
-  require_interlock INTEGER NOT NULL
+  require_interlock INTEGER NOT NULL,
+  busy_jog TEXT NOT NULL DEFAULT 'queue'
 );
 CREATE TABLE IF NOT EXISTS estop (
   id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -61,11 +63,23 @@ CREATE TABLE IF NOT EXISTS events (
 '''
 
 
+def _migrate(con: sqlite3.Connection) -> None:
+    """轻量补列：老库冷加载后也长出新字段，不丢既有账。"""
+    cols = {r["name"] for r in con.execute("PRAGMA table_info(commands)").fetchall()}
+    if "delta" not in cols:
+        con.execute("ALTER TABLE commands ADD COLUMN delta REAL")
+    pcols = {r["name"] for r in con.execute("PRAGMA table_info(policy)").fetchall()}
+    if "busy_jog" not in pcols:
+        con.execute("ALTER TABLE policy ADD COLUMN busy_jog TEXT NOT NULL DEFAULT 'queue'")
+
+
 def connect() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    _migrate(con)
+    con.commit()
     return con
 
 

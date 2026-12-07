@@ -16,7 +16,7 @@ def seed_if_empty() -> None:
             axes,
         )
         con.execute(
-            "INSERT INTO policy(id, soft_limit, speed_cap, estop_clears_queue, require_interlock) VALUES (1, 'clamp', 'cap', 1, 1)"
+            "INSERT INTO policy(id, soft_limit, speed_cap, estop_clears_queue, require_interlock, busy_jog) VALUES (1, 'clamp', 'cap', 1, 1, 'queue')"
         )
         con.execute("INSERT INTO estop(id, engaged, reason) VALUES (1, 0, '')")
         con.executemany(

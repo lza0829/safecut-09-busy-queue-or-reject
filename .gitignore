@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / 前端构建
+node_modules/
+dist/
+
+# 本地运行数据（SQLite）
+data/
+*.db
+*.sqlite
+
+# 编辑器/系统
+.DS_Store
+*.log

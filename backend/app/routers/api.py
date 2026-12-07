@@ -32,6 +32,7 @@ def policy_set(body: dict = Body(...)):
         str(body.get("speed_cap", "cap")),
         bool(body.get("estop_clears_queue", True)),
         bool(body.get("require_interlock", True)),
+        str(body.get("busy_jog", "queue")),
     )
 
 
